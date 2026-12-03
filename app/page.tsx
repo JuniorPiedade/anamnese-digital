@@ -21,5 +21,5 @@ export default function Home(){
  <button className="primary" disabled={!selected} onClick={()=>setPreview(true)}>Iniciar minha anamnese <ArrowRight size={17}/></button>
  </>}
  <p className="privacy"><ShieldCheck size={15}/> Prévia de desenvolvimento · sem envio de dados</p>
- </section><footer>BELEZA · CUIDADO · CONFIANÇA</footer></main>
+ </section><footer>BELEZA · CUIDADO · CONFIANÇA <a className="back" href="/admin">Área profissional</a></footer></main>
 }
