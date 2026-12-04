@@ -6,6 +6,8 @@ import {parseRules,type AlertRule} from '../../lib/alert-rules';
 import {type Question} from '../../questions';
 export async function publishForm(_: {ok:boolean;message:string},form:FormData){
  const {supabase,studio}=await adminContext();
+ const {data:{user}}=await supabase.auth.getUser();
+ if(!user)return {ok:false,message:'Sessão expirada.'};
  const fail=(message:string)=>({ok:false,message});
  const publish=form.get('intent')==='publish';
  const slug=String(form.get('slug')||''),term=String(form.get('term')||'').trim();
@@ -18,9 +20,7 @@ export async function publishForm(_: {ok:boolean;message:string},form:FormData){
  if(error||!p)return fail('Procedimento não encontrado.');
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SECRET_KEY;if(!url||!key)return fail('Servidor não configurado.');
  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
- const {data:last,error:readError}=await db.from('form_versions').select('version').eq('establishment_id',studio.id).eq('procedure_id',p.id).order('version',{ascending:false}).limit(1).maybeSingle();
- if(readError)return fail('Não foi possível consultar as versões.');
- const {error:writeError}=await db.from('form_versions').insert({establishment_id:studio.id,procedure_id:p.id,version:(last?.version||0)+1,questions:qs,terms:{text:term},published:publish,alert_rules:rules});
- if(writeError)return fail('Não foi possível salvar a versão. Tente novamente.');
+ const {error:writeError}=await db.rpc('save_form_version',{p_owner:user.id,p_studio:studio.id,p_procedure:p.id,p_questions:qs,p_terms:{text:term},p_rules:rules,p_publish:publish});
+ if(writeError)return fail('Não foi possível salvar a versão. Confira se a atualização version-integrity.sql foi aplicada.');
  revalidatePath('/admin/formularios');revalidatePath('/');return {ok:true,message:publish?'Nova versão publicada. As fichas anteriores foram preservadas.':'Versão de rascunho salva. O formulário ativo permanece inalterado.'};
 }
