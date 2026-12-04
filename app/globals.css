@@ -293,3 +293,37 @@ main.portal.public-portal .portal-brand-frame.portal-avatar-frame>img{display:bl
 .print-ref,.print-muted{font-size:10px;color:#666}.print-term{white-space:pre-wrap;line-height:1.7;orphans:3;widows:3}.print-test{border:1px solid #aaa;padding:10px;font-size:10px;font-weight:700;letter-spacing:.03em}.print-signature{margin:16px 0;break-inside:avoid}.print-signature img{display:block;max-width:100%;width:110mm;height:auto;border-bottom:1px solid #666}.print-signature figcaption{font-size:10px;color:#555;margin-top:5px}.print-footer{border-top:1px solid #aaa;padding-top:10px;font-size:9px;color:#666}
 @media(max-width:600px){.print-paper{padding:22px 16px}.print-fields{gap:8px}.print-header h1{font-size:24px}}
 @media print{@page{size:A4;margin:14mm}.print-shell{padding:0;background:#fff;color:#222;min-height:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}.print-toolbar{display:none!important}.print-paper{width:100%;max-width:none;padding:0;margin:0;box-shadow:none}.print-paper section{break-inside:auto}.print-paper h3{break-after:avoid-page}.print-paper p{orphans:3;widows:3}}
+
+/* Refined record heading and print composition */
+.print-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.print-entry+.record-heading{margin:0 0 22px;text-align:left}
+.record-heading h1{margin:0 0 8px;text-align:left}
+.record-heading .intro{margin:0;text-align:left;max-width:none}
+.print-brand,.print-title{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.print-brand>div,.print-title>div{min-width:0}
+.print-eyebrow{font-size:9px;letter-spacing:.1em;color:#666}
+.print-logo{max-width:42mm;max-height:22mm;object-fit:contain;flex-shrink:0}
+.print-title{align-items:flex-end;margin-top:14px}
+.print-title small{font-size:9px;color:#666;white-space:nowrap}
+.print-title h2{margin:0}
+.print-header{padding-bottom:12px;margin-bottom:13px}
+.print-paper section{margin:14px 0 18px}
+.print-paper h3{padding-bottom:6px;margin-bottom:8px}
+.print-fields{gap:8px 12px;margin:8px 0}
+.print-ref{font-size:8px;letter-spacing:0;overflow-wrap:anywhere}
+.print-alert{padding:7px 10px;margin-top:6px}
+.print-alert strong{margin:2px 0}
+.print-answer{padding:6px 0}
+.print-answer-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:11px;line-height:1.5}
+.print-answer-line strong{font-weight:600;flex:1;min-width:0}
+.print-answer-line span{white-space:pre-wrap;overflow-wrap:anywhere}
+.print-binary{font-weight:600;min-width:32px;text-align:right}
+.print-text-answer{max-width:44%;text-align:right}
+.print-follow-line{padding-left:12px;margin-top:4px;color:#555}
+.print-follow-line span:last-child{max-width:45%;text-align:right}
+.print-signature{border:1px solid #ddd;border-radius:5px;padding:9px 12px;max-width:120mm;margin:12px 0}
+.print-signature img{width:100%;max-width:100mm;height:auto}
+.print-signature figcaption{margin-top:7px}
+.print-help{font-size:11px;color:#666;max-width:210mm;margin:0 auto 14px;line-height:1.5}
+@media print{.print-help{display:none!important}.print-brand,.print-title,.print-header,.print-signature{break-inside:avoid}.print-paper h3{break-after:avoid}.print-paper{font-size:11px}.print-paper section{margin:12px 0 15px}}
+@media screen and (max-width:480px){.print-brand{align-items:flex-start}.print-logo{max-width:90px}.print-entry{margin-bottom:12px}.print-title{gap:8px}.print-answer-line{gap:8px}}
