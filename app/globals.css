@@ -243,3 +243,8 @@ main.portal.public-portal .centered-panel>.preview-foot{justify-content:center;m
 main.portal.public-portal .portal-professional{margin-top:16px}
 main.portal.public-portal .portal-access{margin:0 auto}
 @media(max-width:480px){main.portal.public-portal[data-theme=mono]{padding:14px 12px}main.portal.public-portal .public-layout>.public-panel.centered-panel{padding:24px 18px}main.portal.public-portal .portal-brand-frame{margin-bottom:18px}main.portal.public-portal .centered-panel>.intro{font-size:12px}}
+
+/* Professional photo: Instagram-style avatar, separate from logo frame. */
+main.portal.public-portal .portal-brand-frame.portal-avatar-frame{width:96px;height:96px;min-height:96px;max-height:96px;border-radius:50%;padding:3px;border:1px solid #dededc;background:#fff;box-shadow:0 4px 14px #0000000d;margin:0 auto 18px}
+main.portal.public-portal .portal-brand-frame.portal-avatar-frame>img{display:block;width:100%;height:100%;max-width:none;max-height:none;min-width:0;min-height:0;object-fit:cover;object-position:50% 35%;border-radius:50%;margin:0}
+@media(max-width:480px){main.portal.public-portal .portal-brand-frame.portal-avatar-frame{width:88px;height:88px;min-height:88px;max-height:88px;margin-bottom:16px}}
