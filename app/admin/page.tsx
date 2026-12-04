@@ -11,13 +11,13 @@ export default async function Admin(){
  if(!user)redirect('/admin/login');
  const {data:studio,error}=await supabase.from('establishments').select('id,name,professional_name').eq('owner_id',user.id).limit(1).maybeSingle();
  if(error||!studio)return <main className="portal"><section className="content"><h1>Acesso indisponível</h1><p>Não foi possível localizar um estabelecimento autorizado.</p><form action={logout}><button className="primary">Sair</button></form></section></main>;
- const [theme,clients,submissions,review]=await Promise.all([
+ const [theme,clients,submissions,review,recent]=await Promise.all([
  supabase.from('theme_settings').select('admin_theme').eq('establishment_id',studio.id).maybeSingle(),
  supabase.from('clients').select('id',{count:'exact',head:true}).eq('establishment_id',studio.id),
  supabase.from('submissions').select('id',{count:'exact',head:true}).eq('establishment_id',studio.id),
- supabase.from('submission_reviews').select('id',{count:'exact',head:true}).eq('establishment_id',studio.id).in('status',['new','reviewing'])
+ supabase.from('submission_reviews').select('id',{count:'exact',head:true}).eq('establishment_id',studio.id).in('status',['new','reviewing']),
+ supabase.from('submissions').select('id,client_id,procedure_id,created_at').eq('establishment_id',studio.id).order('created_at',{ascending:false}).limit(5)
  ]);
- const recent=await supabase.from('submissions').select('id,client_id,procedure_id,created_at').eq('establishment_id',studio.id).order('created_at',{ascending:false}).limit(5);
  const items=(recent.data||[]) as {id:string;client_id:string;procedure_id:string;created_at:string}[];
  const recentRows=await Promise.all(items.map(async f=>{
  const [client,procedure,status]=await Promise.all([supabase.from('clients').select('first_name,last_name').eq('establishment_id',studio.id).eq('id',f.client_id).maybeSingle(),supabase.from('procedures').select('name').eq('establishment_id',studio.id).eq('id',f.procedure_id).maybeSingle(),supabase.from('submission_reviews').select('status').eq('establishment_id',studio.id).eq('submission_id',f.id).maybeSingle()]);
