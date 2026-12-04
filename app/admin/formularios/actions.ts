@@ -6,6 +6,7 @@ import {type Question} from '../../questions';
 export async function publishForm(_: {ok:boolean;message:string},form:FormData){
  const {supabase,studio}=await adminContext();
  const fail=(message:string)=>({ok:false,message});
+ const publish=form.get('intent')==='publish';
  const slug=String(form.get('slug')||''),term=String(form.get('term')||'').trim();
  if(!['lash-design','brow-lamination'].includes(slug)||!term||term.length>12000)return fail('Confira o procedimento e o termo.');
  let qs:Question[];
@@ -16,7 +17,7 @@ export async function publishForm(_: {ok:boolean;message:string},form:FormData){
  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
  const {data:last,error:readError}=await db.from('form_versions').select('version').eq('establishment_id',studio.id).eq('procedure_id',p.id).order('version',{ascending:false}).limit(1).maybeSingle();
  if(readError)return fail('Não foi possível consultar as versões.');
- const {error:writeError}=await db.from('form_versions').insert({establishment_id:studio.id,procedure_id:p.id,version:(last?.version||0)+1,questions:qs,terms:{text:term},published:false,alert_rules:[]});
+ const {error:writeError}=await db.from('form_versions').insert({establishment_id:studio.id,procedure_id:p.id,version:(last?.version||0)+1,questions:qs,terms:{text:term},published:publish,alert_rules:[]});
  if(writeError)return fail('Não foi possível salvar a versão. Tente novamente.');
- revalidatePath('/admin/formularios');return {ok:true,message:'Versão de rascunho salva. O formulário ativo permanece inalterado.'};
+ revalidatePath('/admin/formularios');revalidatePath('/');return {ok:true,message:publish?'Nova versão publicada. As fichas anteriores foram preservadas.':'Versão de rascunho salva. O formulário ativo permanece inalterado.'};
 }
