@@ -1,6 +1,6 @@
 BEGIN;
 CREATE OR REPLACE FUNCTION public.save_test_anamnesis(p_owner uuid,p_slug text,p_token uuid,p_identity jsonb,p_answers jsonb,p_questions jsonb,p_terms jsonb,p_consents jsonb,p_png text)
-RETURNS uuid LANGUAGE plpgsql SECURITY INVOKER SET search_path=public,pg_temp AS $$
+RETURNS uuid LANGUAGE plpgsql SECURITY INVOKER SET search_path=public,pg_temp AS $version$
 DECLARE
  e_id uuid; p_id uuid; v_id uuid; c_id uuid; s_id uuid; existing_questions jsonb; existing_terms jsonb; next_version integer; detected_alerts jsonb;
 BEGIN
@@ -36,12 +36,12 @@ BEGIN
  INSERT INTO public.audit_logs(establishment_id,user_id,action,entity_type,entity_id) VALUES(e_id,p_owner,'test_submission_created','submission',s_id);
  RETURN s_id;
 END;
-$$;
+$version$;
 REVOKE ALL ON FUNCTION public.save_test_anamnesis(uuid,text,uuid,jsonb,jsonb,jsonb,jsonb,jsonb,text) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.save_test_anamnesis(uuid,text,uuid,jsonb,jsonb,jsonb,jsonb,jsonb,text) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.save_form_version(p_owner uuid,p_studio uuid,p_procedure uuid,p_questions jsonb,p_terms jsonb,p_rules jsonb,p_publish boolean)
-RETURNS integer LANGUAGE plpgsql SECURITY INVOKER SET search_path=public,pg_temp AS $$
+RETURNS integer LANGUAGE plpgsql SECURITY INVOKER SET search_path=public,pg_temp AS $version$
 DECLARE next_version integer;
 BEGIN
  IF NOT EXISTS(SELECT 1 FROM public.establishments WHERE id=p_studio AND owner_id=p_owner) THEN RAISE EXCEPTION 'Unauthorized studio'; END IF;
@@ -52,7 +52,7 @@ BEGIN
  INSERT INTO public.form_versions(establishment_id,procedure_id,version,questions,terms,alert_rules,published) VALUES(p_studio,p_procedure,next_version,p_questions,p_terms,p_rules,p_publish);
  RETURN next_version;
 END;
-$$;
+$version$;
 REVOKE ALL ON FUNCTION public.save_form_version(uuid,uuid,uuid,jsonb,jsonb,jsonb,boolean) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.save_form_version(uuid,uuid,uuid,jsonb,jsonb,jsonb,boolean) TO service_role;
 
