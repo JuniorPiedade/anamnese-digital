@@ -223,3 +223,23 @@
 .admin-profile-link img,.studio-avatar img{width:100%;height:100%;object-fit:cover}
 .studio-avatar{overflow:hidden}
 @media(max-width:600px){.public-portal{padding:16px 12px}.public-portal .public-layout{padding:0}.public-portal .centered-panel{padding:22px 17px;border-radius:24px}.portal-brand-frame{height:100px;margin-bottom:24px}.centered-panel .choice{min-height:85px}.centered-panel .trust-row{gap:10px;font-size:10px}}
+
+/* Single-column client portal: override legacy split layout at every breakpoint. */
+main.portal.public-portal[data-theme=mono]{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(16px,3vw,36px);gap:8px}
+main.portal.public-portal .public-layout{display:flex;flex-direction:column;grid-template-columns:none;align-items:center;justify-content:center;gap:0;width:100%;max-width:500px;margin:0 auto;padding:0;min-width:0}
+main.portal.public-portal .public-layout.in-form{max-width:660px}
+main.portal.public-portal .public-layout>.public-panel.centered-panel{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;max-width:100%;min-width:0;margin:0 auto;padding:clamp(22px,4vw,34px);text-align:center;box-sizing:border-box}
+main.portal.public-portal .portal-brand-frame{display:flex;align-items:center;justify-content:center;flex:none;width:136px;max-width:100%;height:88px;min-height:88px;max-height:88px;padding:5px;margin:0 auto 22px;border-radius:16px;overflow:hidden;background:#fafaf9}
+main.portal.public-portal .portal-brand-frame>img{display:block;width:auto;height:auto;max-width:124px;max-height:76px;object-fit:contain;border-radius:10px;margin:auto}
+main.portal.public-portal .portal-brand-fallback{gap:5px;flex-direction:column}
+main.portal.public-portal .portal-brand-fallback strong{font-size:19px;overflow-wrap:anywhere}
+main.portal.public-portal .centered-panel>.overline{display:flex;justify-content:center;width:100%;margin:0 auto}
+main.portal.public-portal .centered-panel>h1{width:100%;font-size:clamp(32px,4vw,42px);line-height:1.18;text-align:center;margin:12px 0}
+main.portal.public-portal .centered-panel>.intro{width:100%;max-width:360px;margin:0 auto 24px;text-align:center;font-size:13px;line-height:1.75}
+main.portal.public-portal .centered-panel>.choices,main.portal.public-portal .centered-panel>.section-label,main.portal.public-portal .centered-panel>.primary,main.portal.public-portal .centered-panel>.form-preview{width:100%;min-width:0;align-self:stretch}
+main.portal.public-portal .centered-panel>.choices{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+main.portal.public-portal .centered-panel .choice{width:100%;min-height:80px;padding:12px 14px;text-align:left}
+main.portal.public-portal .centered-panel>.preview-foot{justify-content:center;margin-top:18px}
+main.portal.public-portal .portal-professional{margin-top:16px}
+main.portal.public-portal .portal-access{margin:0 auto}
+@media(max-width:480px){main.portal.public-portal[data-theme=mono]{padding:14px 12px}main.portal.public-portal .public-layout>.public-panel.centered-panel{padding:24px 18px}main.portal.public-portal .portal-brand-frame{margin-bottom:18px}main.portal.public-portal .centered-panel>.intro{font-size:12px}}
