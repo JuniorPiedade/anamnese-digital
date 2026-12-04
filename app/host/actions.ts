@@ -35,13 +35,15 @@ export async function verifyHost(form:FormData){
  if(!/^\d{6,8}$/.test(code))redirect('/host/login?error=code');
  const db=dbClient();
  const {data:attempt,error}=await db.rpc('reserve_host_otp_attempt',{p_user:s.user.id,p_session:s.sid});
- if(error||!attempt)redirect('/host/login?error=expired');
+ if(error){console.error('HOST OTP reserve failed',error.code);redirect('/host/login?error=config')}
+ if(!attempt)redirect('/host/login?error=expired');
  const client=otpClient();
  const result=await client.auth.verifyOtp({email:s.user.email,token:code,type:'email'});
  if(result.error||result.data.user?.id!==s.user.id||!result.data.session)redirect('/host/login?error=code');
  await client.auth.signOut({scope:'local'});
  const {data:confirmed,error:confirmError}=await db.rpc('complete_host_otp',{p_user:s.user.id,p_session:s.sid,p_issued:attempt});
- if(confirmError||!confirmed)redirect('/host/login?error=expired');
+ if(confirmError){console.error('HOST OTP completion failed',confirmError.code);redirect('/host/login?error=config')}
+ if(!confirmed)redirect('/host/login?error=expired');
  await writeHostTicket(s.user.id,s.sid,'verified');
  redirect('/host');
 }
