@@ -21,20 +21,20 @@ export async function POST(req:NextRequest){
  const input=b.answers;
  if(!input||typeof input!=='object'||Array.isArray(input))return fail('Respostas inválidas.');
  const a=input as Record<string,unknown>;
- if(a.first!=='Teste'||a.last!=='Ficticio'||a.birth!=='1990-01-01'||a.phone!=='00000000000')return fail('Use somente os dados fictícios indicados: Teste Ficticio, 01/01/1990, 00000000000.');
+ // Identity is always replaced by the fixed fictional record below.
  if(b.accepted!==true)return fail('Confirme o termo.');
  const questions=procedure==='brow'?brow:[...lash,...health];
  const answers:Record<string,string>={};
  for(const q of questions){
  const v=a[q.id];
  if(q.type==='text'){
- if(v!=='Teste')return fail('Nos campos de texto livre, escreva apenas Teste.');
+ if(typeof v!=='string'||!v.trim())return fail('Preencha todos os campos de texto livre.');
  }else if(v!=='Sim'&&v!=='Não')return fail('Responda todas as perguntas.');
- answers[q.id]=v as string;
+ answers[q.id]=q.type==='text'?'Teste':v as string;
  if(q.follow&&v==='Sim'){
  const f=a[q.id+'-follow'];
- if(q.followYesNo?(f!=='Sim'&&f!=='Não'):f!=='Teste')return fail('Complete as perguntas adicionais com respostas fictícias.');
- answers[q.id+'-follow']=f as string;
+ if(q.followYesNo?(f!=='Sim'&&f!=='Não'):(typeof f!=='string'||!f.trim()))return fail('Complete as perguntas adicionais com respostas fictícias.');
+ answers[q.id+'-follow']=q.followYesNo?f as string:'Teste';
  }
  }
  const png=b.signature;
