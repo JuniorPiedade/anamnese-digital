@@ -32,7 +32,7 @@ export async function verifyHost(form:FormData){
  const s=await hostSession();
  if(!s||!s.passwordVerified||!s.user.email)redirect('/host/login?error=password');
  const code=String(form.get('code')||'').trim();
- if(!/^\d{6}$/.test(code))redirect('/host/login?error=code');
+ if(!/^\d{6,8}$/.test(code))redirect('/host/login?error=code');
  const db=dbClient();
  const {data:attempt,error}=await db.rpc('reserve_host_otp_attempt',{p_user:s.user.id,p_session:s.sid});
  if(error||!attempt)redirect('/host/login?error=expired');
