@@ -1,3 +1,5 @@
+import {revalidatePath} from 'next/cache';
+import {readAlerts} from '../../lib/alert-rules';
 import {NextRequest,NextResponse} from 'next/server';
 import {createClient} from '@supabase/supabase-js';
 import {supabaseServer} from '../../lib/supabase-server';
@@ -25,7 +27,7 @@ export async function POST(req:NextRequest){
  if(b.accepted!==true)return fail('Confirme o termo.');
  let form:ActiveForm;
  try{form=(await activeForms(studio.id))[procedure]}catch{return fail('Formulário indisponível.',503)}
- if(b.fingerprint!==form.fingerprint)return fail('Uma nova versão do formulário está disponível. Recarregue a página e preencha a ficha novamente.',409);
+ if(b.procedureId!==form.procedureId||b.versionId!==form.versionId||b.fingerprint!==form.fingerprint)return fail('Uma nova versão do formulário está disponível. Recarregue a página e preencha a ficha novamente.',409);
  const questions=form.questions;
  const answers:Record<string,string>={};
  for(const q of questions){
@@ -47,7 +49,12 @@ export async function POST(req:NextRequest){
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SECRET_KEY;
  if(!url||!key)return fail('Servidor não configurado.',503);
  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
- const {data,error}=await db.rpc('save_test_anamnesis',{p_owner:user.id,p_slug:procedure==='brow'?'brow-lamination':'lash-design',p_token:b.token,p_identity:{first:'Teste',last:'Ficticio',birth:'1990-01-01',phone:'00000000000'},p_answers:answers,p_questions:questions,p_terms:{text:form.term},p_consents:{accepted:true,test:true,photo:procedure==='lash'&&b.photo===true,publicity:procedure==='lash'&&b.photo===true&&b.publicity===true},p_png:png});
- if(error||!data)return fail('Não foi possível salvar. Confira se a migração SQL foi executada.',503);
- return NextResponse.json({id:data},{headers:{'Cache-Control':'no-store'}});
+ const {data,error}=await db.rpc('save_test_anamnesis',{p_owner:user.id,p_slug:procedure==='brow'?'brow-lamination':'lash-design',p_token:b.token,p_identity:{first:'Teste',last:'Ficticio',birth:'1990-01-01',phone:'00000000000'},p_answers:answers,p_questions:questions,p_terms:{text:form.term},p_consents:{accepted:true,test:true,expected_form_version:form.versionId,photo:procedure==='lash'&&b.photo===true,publicity:procedure==='lash'&&b.photo===true&&b.publicity===true},p_png:png});
+ if(error||!data){if(error?.message?.includes('Published version'))return fail('A versão mudou. Recarregue o portal antes de enviar.',409);return fail('Não foi possível salvar. Confira a configuração do banco.',503);}
+ const [stored,review]=await Promise.all([db.from('submissions').select('id,procedure_id,form_version_id').eq('establishment_id',studio.id).eq('id',data).maybeSingle(),db.from('submission_reviews').select('alerts').eq('establishment_id',studio.id).eq('submission_id',data).maybeSingle()]);
+ if(stored.error||!stored.data||review.error||!review.data||stored.data.procedure_id!==form.procedureId||(form.versionId&&stored.data.form_version_id!==form.versionId))return fail('Registro recebido, mas a confirmação da versão falhou. Consulte a central antes de reenviar.',409);
+ const version=await db.from('form_versions').select('version').eq('establishment_id',studio.id).eq('id',stored.data.form_version_id).maybeSingle();
+ if(version.error||!version.data)return fail('Registro recebido, mas a confirmação da versão falhou.',503);
+ revalidatePath('/admin');revalidatePath('/admin/anamneses');revalidatePath('/admin/clientes');
+ return NextResponse.json({id:data,procedure:procedure==='brow'?'Brow Lamination':'Lash Design',version:version.data.version,alerts:readAlerts(review.data.alerts).length},{headers:{'Cache-Control':'no-store'}});
 }
