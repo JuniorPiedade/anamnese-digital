@@ -41,7 +41,7 @@ REVOKE ALL ON FUNCTION public.save_test_anamnesis(uuid,text,uuid,jsonb,jsonb,jso
 GRANT EXECUTE ON FUNCTION public.save_test_anamnesis(uuid,text,uuid,jsonb,jsonb,jsonb,jsonb,jsonb,text) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.save_form_version(p_owner uuid,p_studio uuid,p_procedure uuid,p_questions jsonb,p_terms jsonb,p_rules jsonb,p_publish boolean)
-RETURNS integer LANGUAGE plpgsql SECURITY INVOKER SET search_path=public,pg_temp AS $
+RETURNS integer LANGUAGE plpgsql SECURITY INVOKER SET search_path=public,pg_temp AS $$
 DECLARE next_version integer;
 BEGIN
  IF NOT EXISTS(SELECT 1 FROM public.establishments WHERE id=p_studio AND owner_id=p_owner) THEN RAISE EXCEPTION 'Unauthorized studio'; END IF;
@@ -52,7 +52,7 @@ BEGIN
  INSERT INTO public.form_versions(establishment_id,procedure_id,version,questions,terms,alert_rules,published) VALUES(p_studio,p_procedure,next_version,p_questions,p_terms,p_rules,p_publish);
  RETURN next_version;
 END;
-$;
+$$;
 REVOKE ALL ON FUNCTION public.save_form_version(uuid,uuid,uuid,jsonb,jsonb,jsonb,boolean) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.save_form_version(uuid,uuid,uuid,jsonb,jsonb,jsonb,boolean) TO service_role;
 
