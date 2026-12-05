@@ -47,4 +47,8 @@ export async function verifyHost(form:FormData){
  await writeHostTicket(s.user.id,s.sid,'verified');
  redirect('/host');
 }
-export async function hostLogout(){await clearHostTicket();const supabase=await supabaseServer();await supabase.auth.signOut({scope:'local'});redirect('/host/login')}
+export async function hostLogout(){
+ const s=await hostSession();
+ if(s){const {error}=await dbClient().from('host_email_challenges').delete().eq('user_id',s.user.id).eq('session_id',s.sid);if(error)console.error('HOST challenge revocation failed',error.code)}
+ await clearHostTicket();const supabase=await supabaseServer();await supabase.auth.signOut({scope:'local'});redirect('/host/login');
+}
