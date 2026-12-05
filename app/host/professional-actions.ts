@@ -32,7 +32,7 @@ export async function createProfessional(form:FormData){
  const owner=created.user.id;
  const {data:studio,error}=await db.rpc('provision_professional',{p_host:host.user.id,p_session:host.sid,p_owner:owner,p_name:name,p_professional:professional,p_email:email,p_slug:slug});
  if(error||!studio){
-  console.error('Professional provisioning failed',error?.code);
+  console.error('Professional provisioning failed',error?.code,error?.code==='42501'?error.message:undefined);
   const {data:linked,error:checkError}=await db.from('establishments').select('id').eq('owner_id',owner).maybeSingle();
   if(!checkError&&linked)redirect('/host?created=1&activation='+((await sendActivation(email))?'sent':'error')+'#profissionais');
   if(!checkError&&!linked){const {error:cleanup}=await db.auth.admin.deleteUser(owner);if(cleanup){console.error('Professional cleanup failed',cleanup.code);redirect('/host/profissionais/novo?error=review')}}
