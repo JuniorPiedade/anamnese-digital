@@ -4,7 +4,7 @@ import {ShieldCheck,UsersRound,Settings2,LayoutDashboard,Globe,LockKeyhole,Build
 export const dynamic='force-dynamic';
 export default async function Page(){
  const {user}=await requireHost();
- const {data:studios,error}=await hostDatabase().from('establishments').select('id,name,professional_name,owner_id').order('name').limit(100);
+ const {data:studios,error}=await hostDatabase().from('establishments').select('id,name,professional_name,owner_id,portal_slug').order('name').limit(100);
  const {count,error:countError}=await hostDatabase().from('establishments').select('id',{count:'exact',head:true});
  const owners=new Set((studios||[]).map(s=>s.owner_id).filter(Boolean));
  return <main className="portal" data-theme="mono" style={{minHeight:'100vh',padding:'clamp(12px,3vw,32px)'}}>
@@ -26,8 +26,8 @@ export default async function Page(){
  {error?<p role="alert">Não foi possível consultar os cadastros.</p>:!studios?.length?<p>Nenhum estabelecimento cadastrado.</p>:<div style={{display:'grid',gap:10,marginTop:16}}>{studios.map(s=><div key={s.id} style={{border:'1px solid #ddd',borderRadius:14,padding:16,display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}><div><strong>{s.professional_name||s.name}</strong><p>{s.name}</p></div><small>{s.owner_id===user.id?'Vinculado ao HOST · migração pendente':s.owner_id?'Responsável vinculado':'Sem responsável'}</small></div>)}</div>}
  <p style={{marginTop:16,fontSize:13}}>Exibição de até 100 estabelecimentos. Criação e transferência de contas indisponíveis até a validação do isolamento de dados.</p>
  </section>
- <section className="dash-card" id="portais"><div className="card-heading"><h2>Gerenciamento de portais</h2><Globe size={22}/></div><p>Os portais individuais serão habilitados após a implementação do roteamento por estabelecimento. Nenhuma ficha real será recebida nesta etapa.</p></section>
+ <section className="dash-card" id="portais"><div className="card-heading"><h2>Gerenciamento de portais</h2><Globe size={22}/></div><p>Endereços individuais em ambiente de demonstração. Nenhuma ficha real será recebida nesta etapa.</p>{error?<p role="alert">Não foi possível consultar os portais.</p>:<div style={{display:'grid',gap:12,marginTop:16}}>{(studios||[]).map(s=><div key={s.id} style={{border:'1px solid #ddd',borderRadius:14,padding:16}}><strong>{s.name}</strong>{typeof s.portal_slug==='string'&&/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s.portal_slug)?<div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:10}}>{[{label:'Portal principal',suffix:''},{label:'Brow Lamination',suffix:'/brow'},{label:'Lash Design',suffix:'/lash'}].map(p=><a key={p.label} className="secondary-action" href={'/anamnese/'+s.portal_slug+p.suffix} target="_blank" rel="noopener noreferrer">{p.label}</a>)}</div>:<p>Endereço ainda não configurado.</p>}</div>)}</div>}</section>
  <section className="dash-card" id="seguranca"><div className="card-heading"><h2>Segurança</h2><ShieldCheck size={22}/></div><p>Autorização administrativa verificada. Sessão vinculada à identidade e ao desafio de e-mail, com validade máxima de quatro horas.</p><p>Auditoria de operações administrativas em preparação.</p></section>
- <section className="dash-card" id="configuracoes"><div className="card-heading"><h2>Configurações da plataforma</h2><Settings2 size={22}/></div><p>Ambiente de testes. Publicação de portais e alterações de contas permanecem indisponíveis.</p></section>
+ <section className="dash-card" id="configuracoes"><div className="card-heading"><h2>Configurações da plataforma</h2><Settings2 size={22}/></div><p>Ambiente de testes. Recebimento de fichas reais e alterações de contas permanecem indisponíveis.</p></section>
  </div></main>
 }
