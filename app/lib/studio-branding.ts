@@ -1,12 +1,13 @@
 import 'server-only';
 import {createClient} from '@supabase/supabase-js';
 export type Branding={name:string;professionalName:string|null;instagram:string|null;image:string|null;imageKind:'logo'|'avatar'|null};
-export async function studioBranding():Promise<Branding|null>{
+export async function studioBranding(studioId?:string):Promise<Branding|null>{
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SECRET_KEY;
  if(!url||!key)return null;
  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
- // This MVP has exactly one public studio; never select an arbitrary tenant.
- const {data,error}=await db.from('establishments').select('id,name,professional_name,instagram,logo_url,avatar_url').limit(2);
+ // Explicit tenant scope; legacy entry only works with exactly one studio.
+ const query=db.from('establishments').select('id,name,professional_name,instagram,logo_url,avatar_url');
+ const {data,error}=await (studioId?query.eq('id',studioId):query).limit(2);
  if(error||data?.length!==1)return null;
  const s=data[0];let image:string|null=null;let imageKind:Branding['imageKind']=null;
  for(const kind of ['logo','avatar'] as const){
