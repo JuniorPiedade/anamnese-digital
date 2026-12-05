@@ -1,6 +1,24 @@
 'use server';
+import {createClient} from '@supabase/supabase-js';
 import {redirect} from 'next/navigation';
 import {requireHost,hostDatabase} from '../lib/host-access';
+async function sendActivation(email:string){
+ const client=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ const {error}=await client.auth.resend({type:'signup',email,options:{emailRedirectTo:'https://anamnese-digital-psi.vercel.app/admin/login'}});
+ return !error;
+}
+export async function resendProfessionalActivation(form:FormData){
+ const host=await requireHost();
+ const id=String(form.get('studio')||'');
+ if(!/^[0-9a-f-]{36}$/i.test(id))redirect('/host?activation=error#profissionais');
+ const db=hostDatabase();
+ const {data:studio,error}=await db.from('establishments').select('owner_id').eq('id',id).maybeSingle();
+ if(error||!studio||studio.owner_id===host.user.id)redirect('/host?activation=error#profissionais');
+ const {data,error:accountError}=await db.auth.admin.getUserById(studio.owner_id);
+ if(accountError||!data.user?.email||data.user.email_confirmed_at)redirect('/host?activation=error#profissionais');
+ const sent=await sendActivation(data.user.email);
+ redirect('/host?activation='+(sent?'sent':'error')+'#profissionais');
+}
 export async function createProfessional(form:FormData){
  const host=await requireHost();
  const name=String(form.get('name')||'').trim(),professional=String(form.get('professional')||'').trim(),email=String(form.get('email')||'').trim().toLowerCase(),slug=String(form.get('slug')||'').trim().toLowerCase(),password=String(form.get('password')||'');
@@ -16,10 +34,10 @@ export async function createProfessional(form:FormData){
  if(error||!studio){
   console.error('Professional provisioning failed',error?.code);
   const {data:linked,error:checkError}=await db.from('establishments').select('id').eq('owner_id',owner).maybeSingle();
-  if(!checkError&&linked)redirect('/host?created=1#profissionais');
+  if(!checkError&&linked)redirect('/host?created=1&activation='+((await sendActivation(email))?'sent':'error')+'#profissionais');
   if(!checkError&&!linked){const {error:cleanup}=await db.auth.admin.deleteUser(owner);if(cleanup){console.error('Professional cleanup failed',cleanup.code);redirect('/host/profissionais/novo?error=review')}}
   if(checkError)redirect('/host/profissionais/novo?error=review');
   redirect('/host/profissionais/novo?error=provision');
  }
- redirect('/host?created=1#profissionais');
+ redirect('/host?created=1&activation='+((await sendActivation(email))?'sent':'error')+'#profissionais');
 }
