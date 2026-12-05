@@ -12,7 +12,7 @@ export async function POST(req:NextRequest){
  const auth=await supabaseServer();
  const {data:{user}}=await auth.auth.getUser();
  if(!user)return fail('Entre na área profissional antes de testar o envio.',401);
- const {data:studio,error:accessError}=await auth.from('establishments').select('id').eq('owner_id',user.id).limit(1).maybeSingle();
+ const {data:studio,error:accessError}=await auth.from('establishments').select('id').eq('owner_id',user.id).maybeSingle();
  if(accessError||!studio)return fail('Acesso não autorizado.',403);
  const raw=await req.text();
  if(raw.length>450000)return fail('Ficha muito grande.',413);
