@@ -7,8 +7,9 @@ export async function activeForms(studioId?:string):Promise<Record<Procedure,Act
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SECRET_KEY;
  if(!url||!key)throw new Error('Servidor não configurado');
  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
- const studios=await db.from('establishments').select('id').limit(2);
- if(studios.error||studios.data?.length!==1||studioId&&studios.data[0].id!==studioId)throw new Error('Estabelecimento indisponível');
+ const query=db.from('establishments').select('id');
+ const studios=await (studioId?query.eq('id',studioId):query).limit(2);
+ if(studios.error||studios.data?.length!==1)throw new Error('Estabelecimento indisponível');
  const id=studios.data[0].id;
  const {data:procedures,error}=await db.from('procedures').select('id,slug').eq('establishment_id',id).eq('active',true);
  if(error)throw error;
