@@ -1,8 +1,33 @@
-import {requireHost} from '../lib/host-access';
+import {requireHost,hostDatabase} from '../lib/host-access';
 import {hostLogout} from './actions';
-import {ShieldCheck,UsersRound,Settings2} from 'lucide-react';
+import {ShieldCheck,UsersRound,Settings2,LayoutDashboard,Globe,LockKeyhole,Building2} from 'lucide-react';
 export const dynamic='force-dynamic';
 export default async function Page(){
  const {user}=await requireHost();
- return <main className="portal" data-theme="mono" style={{minHeight:'100vh',padding:24}}><div style={{maxWidth:1000,margin:'24px auto'}}><header className="dash-heading"><div><div className="overline">PLATAFORMA / HOST</div><h1>Administração geral.</h1><p className="intro">Sessão verificada · {user.email}</p></div><form action={hostLogout}><button className="secondary-action">Sair</button></form></header><section className="dash-card"><div className="card-heading"><h2>Acesso protegido</h2><ShieldCheck size={22}/></div><p>Identidade e segundo fator verificados. Esta área é independente do painel profissional.</p></section><div style={{display:'grid',gap:16,marginTop:16}}><section className="dash-card"><div className="card-heading"><h2>Contas profissionais</h2><UsersRound size={22}/></div><p>Gerenciamento de contas em preparação.</p></section><section className="dash-card"><div className="card-heading"><h2>Configurações da plataforma</h2><Settings2 size={22}/></div><p>O recebimento público permanece bloqueado.</p></section></div></div></main>
+ const {data:studios,error}=await hostDatabase().from('establishments').select('id,name,professional_name,owner_id').order('name').limit(100);
+ const {count,error:countError}=await hostDatabase().from('establishments').select('id',{count:'exact',head:true});
+ const owners=new Set((studios||[]).map(s=>s.owner_id).filter(Boolean));
+ return <main className="portal" data-theme="mono" style={{minHeight:'100vh',padding:'clamp(12px,3vw,32px)'}}>
+ <div style={{maxWidth:1200,margin:'24px auto',display:'grid',gap:20}}>
+ <header className="dash-heading"><div><div className="overline">ME ANAMNESE / HOST</div><h1>Administração geral.</h1><p className="intro">Sessão verificada · {user.email}</p></div><form action={hostLogout}><button className="secondary-action" type="submit">Sair</button></form></header>
+ <nav aria-label="Navegação administrativa" style={{display:'flex',flexWrap:'wrap',gap:10}}>
+ <a className="secondary-action" href="#visao-geral"><LayoutDashboard size={16}/> Visão geral</a>
+ <a className="secondary-action" href="#profissionais"><UsersRound size={16}/> Profissionais</a>
+ <a className="secondary-action" href="#portais"><Globe size={16}/> Portais</a>
+ <a className="secondary-action" href="#seguranca"><ShieldCheck size={16}/> Segurança</a>
+ <a className="secondary-action" href="#configuracoes"><Settings2 size={16}/> Configurações</a>
+ </nav>
+ <section id="visao-geral" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(210px,1fr))',gap:14}}>
+ <article className="dash-card"><div className="card-heading"><h2>Estabelecimentos</h2><Building2 size={20}/></div><strong style={{fontSize:32}}>{countError?'—':count??0}</strong><p>Cadastros na plataforma</p></article>
+ <article className="dash-card"><div className="card-heading"><h2>Responsáveis vinculados</h2><UsersRound size={20}/></div><strong style={{fontSize:32}}>{error?'—':owners.size}</strong><p>Nos cadastros exibidos</p></article>
+ <article className="dash-card"><div className="card-heading"><h2>Recebimento público</h2><LockKeyhole size={20}/></div><strong style={{fontSize:24}}>Bloqueado</strong><p>Ambiente de validação</p></article>
+ </section>
+ <section className="dash-card" id="profissionais"><div className="card-heading"><h2>Contas profissionais</h2><UsersRound size={22}/></div><p>Estabelecimentos cadastrados e responsáveis vinculados.</p>
+ {error?<p role="alert">Não foi possível consultar os cadastros.</p>:!studios?.length?<p>Nenhum estabelecimento cadastrado.</p>:<div style={{display:'grid',gap:10,marginTop:16}}>{studios.map(s=><div key={s.id} style={{border:'1px solid #ddd',borderRadius:14,padding:16,display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}><div><strong>{s.professional_name||s.name}</strong><p>{s.name}</p></div><small>{s.owner_id===user.id?'Vinculado ao HOST · migração pendente':s.owner_id?'Responsável vinculado':'Sem responsável'}</small></div>)}</div>}
+ <p style={{marginTop:16,fontSize:13}}>Exibição de até 100 estabelecimentos. Criação e transferência de contas indisponíveis até a validação do isolamento de dados.</p>
+ </section>
+ <section className="dash-card" id="portais"><div className="card-heading"><h2>Gerenciamento de portais</h2><Globe size={22}/></div><p>Os portais individuais serão habilitados após a implementação do roteamento por estabelecimento. Nenhuma ficha real será recebida nesta etapa.</p></section>
+ <section className="dash-card" id="seguranca"><div className="card-heading"><h2>Segurança</h2><ShieldCheck size={22}/></div><p>Autorização administrativa verificada. Sessão vinculada à identidade e ao desafio de e-mail, com validade máxima de quatro horas.</p><p>Auditoria de operações administrativas em preparação.</p></section>
+ <section className="dash-card" id="configuracoes"><div className="card-heading"><h2>Configurações da plataforma</h2><Settings2 size={22}/></div><p>Ambiente de testes. Publicação de portais e alterações de contas permanecem indisponíveis.</p></section>
+ </div></main>
 }
