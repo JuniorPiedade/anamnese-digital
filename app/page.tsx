@@ -1,9 +1,17 @@
-import PortalHome from './portal-home';
-import {studioBranding} from './lib/studio-branding';
-import {activeForms} from './lib/active-forms';
-export const dynamic='force-dynamic';
-export default async function Home(){
- const branding=await studioBranding();
- try{return <PortalHome branding={branding} forms={await activeForms()}/>}
- catch{return <PortalHome branding={branding} forms={null}/>}
+import Link from 'next/link';
+import {ArrowUpRight,ClipboardCheck,Smartphone,ShieldCheck,Sparkles,Check,ArrowRight} from 'lucide-react';
+import styles from './landing.module.css';
+export const metadata={title:'Me Anamnese | Cuidado que começa antes do atendimento',description:'Anamneses digitais para profissionais da beleza. Organize fichas, personalize formulários e acompanhe seus atendimentos.'};
+const whatsapp='https://wa.me/5571981257451?text='+encodeURIComponent('Olá! Quero conhecer e assinar o Me Anamnese.');
+export default function Home(){
+ return <main className={styles.page}>
+ <header className={styles.header}><Link href="/" className={styles.logo}>me<span>anamnese.</span></Link><Link href="/admin/login" className={styles.login}>Área profissional <ArrowUpRight size={15}/></Link></header>
+ <section className={styles.hero}>
+ <div className={styles.heroCopy}><span className={styles.eyebrow}><Sparkles size={15}/> TECNOLOGIA PARA PROFISSIONAIS DA BELEZA</span><h1>O cuidado começa <em>antes do atendimento.</em></h1><p>Transforme suas fichas de anamnese em uma experiência digital, elegante e organizada. Mais tempo para cuidar. Menos papel para administrar.</p><a className={styles.cta} href={whatsapp} target="_blank" rel="noopener noreferrer">Assine aqui <ArrowUpRight size={19}/></a><small>Fale diretamente conosco pelo WhatsApp.</small></div>
+ <div className={styles.visual} aria-label="Ilustração do painel Me Anamnese"><div className={styles.mock}><div className={styles.mockTop}><span>me anamnese.</span><span>DEMONSTRAÇÃO</span></div><div className={styles.mockHero}><small>SEU ESPAÇO DE CUIDADO</small><strong>Olá, profissional.</strong><span>Seu atendimento, em sintonia.</span></div><div className={styles.metrics}><div><ClipboardCheck size={19}/><small>Anamneses</small><b>12</b></div><div><ShieldCheck size={19}/><small>A revisar</small><b>03</b></div></div><div className={styles.mockRow}><span><Check size={16}/></span><div><b>Brow Lamination</b><small>Ficha de demonstração</small></div><ArrowRight size={16}/></div><div className={styles.mockRow}><span><Check size={16}/></span><div><b>Lash Design</b><small>Ficha de demonstração</small></div><ArrowRight size={16}/></div></div><div className={styles.visualCaption}>SEU TRABALHO. SUA IDENTIDADE. SEU ESPAÇO.</div></div>
+ </section>
+ <section className={styles.features}><span className={styles.eyebrow}>SIMPLICIDADE EM CADA DETALHE</span><h2>Menos burocracia.<br/>Mais cuidado.</h2><div className={styles.cards}>{[{Icon:Smartphone,title:'Fichas digitais',desc:'Compartilhe seu portal individual e ofereça uma experiência pensada para o celular.'},{Icon:ClipboardCheck,title:'Tudo em um só lugar',desc:'Organize suas anamneses, personalize perguntas e acompanhe os registros de atendimento.'},{Icon:ShieldCheck,title:'Atenção aos detalhes',desc:'Conte com alertas configuráveis e um ambiente profissional de acesso restrito.'}].map(({Icon,title,desc})=><article key={title}><Icon size={27} strokeWidth={1.5}/><h3>{title}</h3><p>{desc}</p></article>)}</div></section>
+ <section className={styles.closing}><div><span className={styles.eyebrow}>ME ANAMNESE</span><h2>Eleve a experiência das suas clientes.</h2><p>Conheça a plataforma e consulte a disponibilidade de assinatura.</p></div><a className={styles.cta} href={whatsapp} target="_blank" rel="noopener noreferrer">Assine aqui <ArrowUpRight size={19}/></a></section>
+ <footer className={styles.footer}><span>Me Anamnese © {new Date().getFullYear()}</span><Link href="/admin/login">Área profissional</Link></footer>
+ </main>
 }
