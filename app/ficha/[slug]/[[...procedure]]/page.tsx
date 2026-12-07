@@ -30,5 +30,5 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
  }
  let forms=null;
  try{forms=await activeForms(studio.id);if((publicSlug||previewSlug)&&(!forms.brow.versionId||!forms.lash.versionId))forms=null}catch{}
- return <PortalHome key={slug+'/'+(kind||'')} branding={branding} forms={forms} publicSlug={publicSlug} previewSlug={previewSlug} initialProcedure={kind==='brow'||kind==='lash'?kind:null} catalogHref={'/ficha/'+slug+'/catalogo'}/>;
+ return <PortalHome key={slug+'/'+(kind||'')} branding={slug==='emilly-rodrigues'&&branding.image?{...branding,imageKind:'avatar'}:branding} forms={forms} publicSlug={publicSlug} previewSlug={previewSlug} initialProcedure={kind==='brow'||kind==='lash'?kind:null} catalogHref={'/ficha/'+slug+'/catalogo'}/>;
 }
