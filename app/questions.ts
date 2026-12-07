@@ -12,5 +12,6 @@ export const lash = make('l',[
 lash[6].type='text'; lash[2].follow='Especifique.'; lash[8].follow='Especifique.';
 export const health = make('h',[
 'É gestante?','Lacrimação excessiva?','Olhos secos?','Possui problema de tireoide?','Alopecia?','Tem queda anormal de cabelos?','Possui anemia ou falta de nutrientes?','Faz o uso de algum estimulador de crescimento?','Possui glaucoma, blefarite ou algum problema ocular?','Possui algum problema hormonal?','Tem tricotilomania? (impulso de arrancar cabelo ou cílios)','Insônia?','Ansiedade?','Estresse?','Tem rinite ou sinusite?']);
-health[7].id='l5';
+// Remove the redundant growth-stimulant question; preserve all other legacy IDs.
+health.splice(7,1);
 export const terms = {brow:'Declaro estar ciente de que o procedimento de Brow Lamination utiliza produtos específicos para alinhar e modelar os fios das sobrancelhas.\n\nConfirmo que informei corretamente minhas condições na ficha de anamnese e estou ciente de que podem ocorrer sensibilidades ou reações individuais.\n\nAo prosseguir com o atendimento, declaro que estou de acordo com a realização do procedimento.',lash:'Autorizo a realização do procedimento de alongamento de cílios. As declarações acima são verdadeiras, não cabendo ao profissional a responsabilidade por informações omitidas nessa avaliação.'};
