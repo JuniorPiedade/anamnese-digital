@@ -10,7 +10,7 @@ const str=(v:unknown,max:number)=>typeof v==='string'&&v.trim().length<=max?v.tr
 export async function POST(req:NextRequest){
  if(process.env.PUBLIC_INTAKE_READY!=='true')return fail('Recebimento ainda indisponível.',503);
  if(req.headers.get('origin')!==req.nextUrl.origin||!req.headers.get('content-type')?.startsWith('application/json'))return fail('Origem inválida.',403);
- const secret=process.env.PUBLIC_INTAKE_RATE_SECRET;
+ const secret=process.env.INTAKE_RATE_SECRET;
  const ip=req.headers.get('x-vercel-forwarded-for')?.trim();
  if(!secret||secret.length<32||!ip||!isIP(ip)||process.env.VERCEL!=='1')return fail('Recebimento temporariamente indisponível.',503);
  const bucket=createHmac('sha256',secret).update(ip).digest('hex');
