@@ -7,7 +7,7 @@ const validPassword=(s:string)=>s.length>=12&&Buffer.byteLength(s,'utf8')<=72;
 const uuid=(s:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 async function activation(email:string){
  const client=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
- const {error}=await client.auth.resend({type:'signup',email,options:{emailRedirectTo:'https://anamnese-digital-psi.vercel.app/admin/login'}});
+ const {error}=await client.auth.resend({type:'signup',email,options:{emailRedirectTo:'https://www.meanamnese.com.br/admin/login'}});
  return !error;
 }
 export async function manageCredentials(form:FormData){
