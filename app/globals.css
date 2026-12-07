@@ -327,3 +327,13 @@ main.portal.public-portal .portal-brand-frame.portal-avatar-frame>img{display:bl
 .print-help{font-size:11px;color:#666;max-width:210mm;margin:0 auto 14px;line-height:1.5}
 @media print{.print-help{display:none!important}.print-brand,.print-title,.print-header,.print-signature{break-inside:avoid}.print-paper h3{break-after:avoid}.print-paper{font-size:11px}.print-paper section{margin:12px 0 15px}}
 @media screen and (max-width:480px){.print-brand{align-items:flex-start}.print-logo{max-width:90px}.print-entry{margin-bottom:12px}.print-title{gap:8px}.print-answer-line{gap:8px}}
+
+/* Professional login: one visible field boundary, including keyboard focus and autofill. */
+.portal .login-fields .input-shell{background:#fff;overflow:hidden}
+.portal .login-fields .input-shell:focus-within{border-color:var(--ring);box-shadow:0 0 0 3px rgba(0,0,0,.07)}
+.portal .login-fields .input-shell input:not([type=checkbox]){flex:1;min-width:0;width:100%;border:0;border-radius:0;background:transparent;outline:none;box-shadow:none;padding:12px 0}
+.portal .login-fields .input-shell input:focus,.portal .login-fields .input-shell input:focus-visible{outline:none;box-shadow:none}
+.portal .login-fields .input-shell input:-webkit-autofill,.portal .login-fields .input-shell input:-webkit-autofill:hover,.portal .login-fields .input-shell input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #fff inset;-webkit-text-fill-color:#171717;caret-color:#171717}
+/* Square avatar box prevents horizontal stretching at any viewport width. */
+main.portal.public-portal .portal-brand-frame.portal-avatar-frame{aspect-ratio:1/1;flex:0 0 auto;border-radius:50%;overflow:hidden}
+main.portal.public-portal .portal-brand-frame.portal-avatar-frame>img{width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;object-position:center;border-radius:50%}
