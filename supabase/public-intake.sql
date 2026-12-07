@@ -1,5 +1,17 @@
 BEGIN;
 ALTER TABLE public.establishments ADD COLUMN IF NOT EXISTS public_intake_enabled boolean NOT NULL DEFAULT false;
+-- Restrict professional updates to profile fields; never grant intake controls.
+REVOKE UPDATE ON public.establishments FROM PUBLIC,anon,authenticated;
+GRANT UPDATE(name,professional_name,description,instagram,whatsapp,email,logo_url,avatar_url) ON public.establishments TO authenticated;
+REVOKE UPDATE(public_intake_enabled) ON public.establishments FROM PUBLIC,anon,authenticated;
+GRANT UPDATE(public_intake_enabled) ON public.establishments TO service_role;
+DO $guard$
+BEGIN
+ IF has_column_privilege('authenticated','public.establishments','public_intake_enabled','UPDATE') OR has_column_privilege('anon','public.establishments','public_intake_enabled','UPDATE') THEN
+ RAISE EXCEPTION 'Intake flag remains writable by a public role';
+ END IF;
+END;
+$guard$;
 CREATE OR REPLACE FUNCTION public.save_public_anamnesis(p_establishment uuid,p_slug text,p_token uuid,p_identity jsonb,p_answers jsonb,p_questions jsonb,p_terms jsonb,p_consents jsonb,p_png text)
 RETURNS uuid LANGUAGE plpgsql SECURITY INVOKER SET search_path=public,pg_temp AS $version$
 DECLARE
@@ -44,5 +56,22 @@ END;
 $version$;
 REVOKE ALL ON FUNCTION public.save_public_anamnesis(uuid,text,uuid,jsonb,jsonb,jsonb,jsonb,jsonb,text) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.save_public_anamnesis(uuid,text,uuid,jsonb,jsonb,jsonb,jsonb,jsonb,text) TO service_role;
+
+CREATE OR REPLACE FUNCTION public.set_public_intake(p_host uuid,p_session uuid,p_studio uuid,p_enabled boolean)
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $intake$
+DECLARE studio_owner uuid;
+BEGIN
+ IF p_enabled IS NULL OR NOT EXISTS(SELECT 1 FROM public.host_email_challenges WHERE user_id=p_host AND session_id=p_session AND code_digest='native-otp' AND verified_until>now()) THEN RAISE EXCEPTION 'Unauthorized intake control'; END IF;
+ SELECT owner_id INTO studio_owner FROM public.establishments WHERE id=p_studio FOR UPDATE;
+ IF NOT FOUND THEN RETURN false; END IF;
+ IF p_enabled AND (studio_owner=p_host OR NOT EXISTS(SELECT 1 FROM auth.users WHERE id=studio_owner AND email_confirmed_at IS NOT NULL) OR (SELECT count(DISTINCT p.slug) FROM public.procedures p WHERE p.establishment_id=p_studio AND p.active AND p.slug IN ('brow-lamination','lash-design') AND EXISTS(SELECT 1 FROM public.form_versions f WHERE f.establishment_id=p_studio AND f.procedure_id=p.id AND f.published))<>2) THEN RETURN false; END IF;
+ UPDATE public.establishments SET public_intake_enabled=p_enabled WHERE id=p_studio;
+ INSERT INTO public.audit_logs(establishment_id,user_id,action,entity_type,entity_id) VALUES(p_studio,p_host,CASE WHEN p_enabled THEN 'public_intake_enabled' ELSE 'public_intake_disabled' END,'establishment',p_studio);
+ RETURN true;
+END;
+$intake$;
+ALTER FUNCTION public.set_public_intake(uuid,uuid,uuid,boolean) OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.set_public_intake(uuid,uuid,uuid,boolean) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.set_public_intake(uuid,uuid,uuid,boolean) TO service_role;
 
 COMMIT;
