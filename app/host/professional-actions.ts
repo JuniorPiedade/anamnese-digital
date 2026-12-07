@@ -4,7 +4,7 @@ import {redirect} from 'next/navigation';
 import {requireHost,hostDatabase} from '../lib/host-access';
 async function sendActivation(email:string){
  const client=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
- const {error}=await client.auth.resend({type:'signup',email,options:{emailRedirectTo:'https://anamnese-digital-psi.vercel.app/admin/login'}});
+ const {error}=await client.auth.resend({type:'signup',email,options:{emailRedirectTo:'https://www.meanamnese.com.br/admin/login'}});
  return !error;
 }
 export async function resendProfessionalActivation(form:FormData){
