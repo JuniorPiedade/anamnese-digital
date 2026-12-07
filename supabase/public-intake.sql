@@ -88,7 +88,7 @@ CREATE OR REPLACE FUNCTION public.reserve_public_intake_attempt(p_bucket text)
 RETURNS boolean LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $rate$
 DECLARE n integer; t timestamptz:=now();
 BEGIN
- IF p_bucket IS NULL OR p_bucket !~ '^[0-9a-f]{64}
+ IF p_bucket IS NULL OR p_bucket !~ '^[0-9a-f]{64}$'
  THEN RETURN false; END IF;
  DELETE FROM public.public_intake_attempts WHERE window_start<t-interval '1 day';
  INSERT INTO public.public_intake_attempts(bucket,window_start,attempts) VALUES(p_bucket,t,1)
