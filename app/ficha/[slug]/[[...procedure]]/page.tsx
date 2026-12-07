@@ -20,7 +20,12 @@ export default async function Page({params}:{params:Promise<{slug:string;procedu
  if(kind==='catalogo')return <StudioCatalog studioId={studio.id} backHref={'/ficha/'+slug}/>;
  const branding=await studioBranding(studio.id);
  if(!branding)notFound();
+ let publicSlug:string|undefined;
+ if(process.env.PUBLIC_INTAKE_READY==='true'){
+  const {data:enabled}=await db.from('establishments').select('public_intake_enabled,owner_id').eq('id',studio.id).maybeSingle();
+  if(enabled?.public_intake_enabled&&enabled.owner_id!==process.env.HOST_USER_ID)publicSlug=slug;
+ }
  let forms=null;
- try{forms=await activeForms(studio.id)}catch{}
- return <PortalHome key={slug+'/'+(kind||'')} branding={branding} forms={forms} initialProcedure={kind==='brow'||kind==='lash'?kind:null} catalogHref={'/ficha/'+slug+'/catalogo'}/>;
+ try{forms=await activeForms(studio.id);if(publicSlug&&(!forms.brow.versionId||!forms.lash.versionId))forms=null}catch{}
+ return <PortalHome key={slug+'/'+(kind||'')} branding={branding} forms={forms} publicSlug={publicSlug} initialProcedure={kind==='brow'||kind==='lash'?kind:null} catalogHref={'/ficha/'+slug+'/catalogo'}/>;
 }
