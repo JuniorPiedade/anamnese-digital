@@ -23,8 +23,7 @@ BEGIN
  SELECT id INTO e_id FROM public.establishments WHERE id=p_establishment AND public_intake_enabled=true FOR UPDATE;
  IF e_id IS NULL THEN RAISE EXCEPTION 'Unauthorized studio'; END IF;
  PERFORM pg_advisory_xact_lock(hashtextextended(p_token::text,0));
- SELECT id INTO s_id FROM public.submissions WHERE submission_token=p_token AND establishment_id=e_id;
- IF s_id IS NOT NULL THEN RETURN s_id; END IF;
+ IF p_token IS NULL THEN RAISE EXCEPTION 'Missing submission token'; END IF;
  IF (SELECT count(*) FROM public.submissions WHERE establishment_id=e_id AND created_at>now()-interval '10 minutes' AND consent_records->'test'='false'::jsonb)>=20 THEN
   RAISE EXCEPTION 'Public rate limit exceeded';
  END IF;
@@ -41,6 +40,9 @@ BEGIN
  ELSIF existing_questions IS DISTINCT FROM p_questions OR existing_terms IS DISTINCT FROM p_terms THEN
   RAISE EXCEPTION 'Published version does not match form';
  END IF;
+ SELECT id INTO s_id FROM public.submissions WHERE submission_token=p_token AND establishment_id=e_id AND procedure_id=p_id AND form_version_id=v_id AND consent_records->'test'='false'::jsonb;
+ IF s_id IS NOT NULL THEN RETURN s_id; END IF;
+ IF EXISTS(SELECT 1 FROM public.submissions WHERE submission_token=p_token) THEN RAISE EXCEPTION 'Submission token conflict'; END IF;
  INSERT INTO public.clients(establishment_id,first_name,last_name,birth_date,phone) VALUES(e_id,trim(p_identity->>'first'),trim(p_identity->>'last'),(p_identity->>'birth')::date,p_identity->>'phone') RETURNING id INTO c_id;
  INSERT INTO public.submissions(establishment_id,client_id,procedure_id,form_version_id,submission_token,answers,questions_snapshot,terms_snapshot,consent_records,signed_at) VALUES(e_id,c_id,p_id,v_id,p_token,p_answers || jsonb_build_object('_intake_details',jsonb_strip_nulls(jsonb_build_object('email',p_identity->'email','instagram',p_identity->'instagram','address',p_identity->'address','document',p_identity->'document','healthDetail',p_identity->'healthDetail'))),p_questions,p_terms,p_consents,now()) RETURNING id INTO s_id;
  INSERT INTO public.test_signatures(submission_id,establishment_id,png_data) VALUES(s_id,e_id,p_png);
@@ -73,5 +75,30 @@ $intake$;
 ALTER FUNCTION public.set_public_intake(uuid,uuid,uuid,boolean) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.set_public_intake(uuid,uuid,uuid,boolean) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.set_public_intake(uuid,uuid,uuid,boolean) TO service_role;
+
+CREATE TABLE IF NOT EXISTS public.public_intake_attempts (
+ bucket text PRIMARY KEY,
+ window_start timestamptz NOT NULL,
+ attempts integer NOT NULL CHECK(attempts>0)
+);
+ALTER TABLE public.public_intake_attempts ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.public_intake_attempts FROM PUBLIC,anon,authenticated;
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.public_intake_attempts TO service_role;
+CREATE OR REPLACE FUNCTION public.reserve_public_intake_attempt(p_bucket text)
+RETURNS boolean LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $rate$
+DECLARE n integer; t timestamptz:=now();
+BEGIN
+ IF p_bucket IS NULL OR p_bucket !~ '^[0-9a-f]{64}
+ THEN RETURN false; END IF;
+ DELETE FROM public.public_intake_attempts WHERE window_start<t-interval '1 day';
+ INSERT INTO public.public_intake_attempts(bucket,window_start,attempts) VALUES(p_bucket,t,1)
+ ON CONFLICT(bucket) DO UPDATE SET window_start=CASE WHEN public_intake_attempts.window_start<=t-interval '10 minutes' THEN t ELSE public_intake_attempts.window_start END,
+ attempts=CASE WHEN public_intake_attempts.window_start<=t-interval '10 minutes' THEN 1 ELSE LEAST(public_intake_attempts.attempts+1,1000000) END
+ RETURNING attempts INTO n;
+ RETURN n<=10;
+END;
+$rate$;
+REVOKE ALL ON FUNCTION public.reserve_public_intake_attempt(text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.reserve_public_intake_attempt(text) TO service_role;
 
 COMMIT;
