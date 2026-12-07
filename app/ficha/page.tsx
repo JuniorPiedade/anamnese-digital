@@ -1,0 +1,3 @@
+import Link from 'next/link';
+export const metadata={title:'Acesse sua ficha | Me Anamnese',robots:{index:false,follow:false}};
+export default function Page(){return <main className="portal public-portal" data-theme="mono"><section className="public-panel centered-panel" style={{maxWidth:520,margin:'8vh auto',padding:32}}><div className="overline">ME ANAMNESE</div><h1>Sua ficha digital.</h1><p>Para acessar sua anamnese, utilize o link individual enviado pela sua profissional.</p><p>Se você não recebeu o link, solicite-o diretamente ao estabelecimento.</p><Link className="secondary-action" href="/">Conheça o Me Anamnese</Link></section></main>}
