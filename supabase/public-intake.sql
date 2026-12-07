@@ -30,7 +30,7 @@ BEGIN
   RAISE EXCEPTION 'Published version does not match form';
  END IF;
  INSERT INTO public.clients(establishment_id,first_name,last_name,birth_date,phone) VALUES(e_id,trim(p_identity->>'first'),trim(p_identity->>'last'),(p_identity->>'birth')::date,p_identity->>'phone') RETURNING id INTO c_id;
- INSERT INTO public.submissions(establishment_id,client_id,procedure_id,form_version_id,submission_token,answers,questions_snapshot,terms_snapshot,consent_records,signed_at) VALUES(e_id,c_id,p_id,v_id,p_token,p_answers,p_questions,p_terms,p_consents,now()) RETURNING id INTO s_id;
+ INSERT INTO public.submissions(establishment_id,client_id,procedure_id,form_version_id,submission_token,answers,questions_snapshot,terms_snapshot,consent_records,signed_at) VALUES(e_id,c_id,p_id,v_id,p_token,p_answers || jsonb_build_object('_intake_details',jsonb_strip_nulls(jsonb_build_object('email',p_identity->'email','instagram',p_identity->'instagram','address',p_identity->'address','document',p_identity->'document','healthDetail',p_identity->'healthDetail'))),p_questions,p_terms,p_consents,now()) RETURNING id INTO s_id;
  INSERT INTO public.test_signatures(submission_id,establishment_id,png_data) VALUES(s_id,e_id,p_png);
  SELECT COALESCE(jsonb_agg(rule || jsonb_build_object('label',q->>'label') ORDER BY CASE rule->>'severity' WHEN 'critical' THEN 1 WHEN 'moderate' THEN 2 ELSE 3 END),'[]'::jsonb) INTO detected_alerts
  FROM public.form_versions fv
