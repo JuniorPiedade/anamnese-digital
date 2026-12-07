@@ -1,3 +1,5 @@
+import {createHmac} from 'node:crypto';
+import {isIP} from 'node:net';
 import {NextRequest,NextResponse} from 'next/server';
 import {hostDatabase} from '../../lib/host-access';
 import {activeForms} from '../../lib/active-forms';
@@ -8,6 +10,13 @@ const str=(v:unknown,max:number)=>typeof v==='string'&&v.trim().length<=max?v.tr
 export async function POST(req:NextRequest){
  if(process.env.PUBLIC_INTAKE_READY!=='true')return fail('Recebimento ainda indisponível.',503);
  if(req.headers.get('origin')!==req.nextUrl.origin||!req.headers.get('content-type')?.startsWith('application/json'))return fail('Origem inválida.',403);
+ const secret=process.env.PUBLIC_INTAKE_RATE_SECRET;
+ const ip=req.headers.get('x-vercel-forwarded-for')?.trim();
+ if(!secret||secret.length<32||!ip||!isIP(ip)||process.env.VERCEL!=='1')return fail('Recebimento temporariamente indisponível.',503);
+ const bucket=createHmac('sha256',secret).update(ip).digest('hex');
+ const rate=await hostDatabase().rpc('reserve_public_intake_attempt',{p_bucket:bucket});
+ if(rate.error)return fail('Recebimento temporariamente indisponível.',503);
+ if(rate.data!==true)return fail('Limite de tentativas atingido. Aguarde dez minutos.',429);
  const reader=req.body?.getReader();if(!reader)return fail('Dados inválidos.');
  const chunks:Uint8Array[]=[];let size=0;
  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>450000){await reader.cancel();return fail('Ficha muito grande.',413)}chunks.push(value)}}catch{return fail('Envio incompleto.')}
@@ -24,6 +33,7 @@ export async function POST(req:NextRequest){
  const db=hostDatabase();const {data:studio,error}=await db.from('establishments').select('id,owner_id,public_intake_enabled').eq('portal_slug',slug).maybeSingle();
  if(error||!studio?.public_intake_enabled||studio.owner_id===process.env.HOST_USER_ID)return fail('Recebimento indisponível.',503);
  let form;try{form=(await activeForms(studio.id))[procedure]}catch{return fail('Formulário indisponível.',503)}
+ if(new Set(form.questions.map(q=>q.id)).size!==form.questions.length)return fail('Formulário indisponível.',503);
  if(!form.versionId||b.procedureId!==form.procedureId||b.versionId!==form.versionId||b.fingerprint!==form.fingerprint)return fail('A versão do formulário mudou. Reabra o link.',409);
  const answers:Record<string,string>=Object.create(null);
  for(const q of form.questions){const v=a[q.id];if(q.type==='text'){const value=str(v,2000);if(!value)return fail('Complete todos os campos obrigatórios.');answers[q.id]=value}else{if(v!=='Sim'&&v!=='Não')return fail('Responda todas as perguntas.');answers[q.id]=v}if(q.follow&&v==='Sim'){const value=str(a[q.id+'-follow'],2000);if(!value||(q.followYesNo&&value!=='Sim'&&value!=='Não'))return fail('Complete as perguntas adicionais.');answers[q.id+'-follow']=value}}
